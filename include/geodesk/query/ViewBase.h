@@ -447,11 +447,11 @@ public:
         {
             if constexpr (std::is_same_v<R, bool>)
             {
-                if (!func(iter.current())) return false;
+                if (!std::invoke(func, iter.current())) return false;
             }
             else
             {
-                func(iter.current());
+                std::invoke(func, iter.current());
             }
         }
         return true;
