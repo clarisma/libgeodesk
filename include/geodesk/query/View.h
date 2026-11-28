@@ -27,7 +27,7 @@ public:
         return View(EMPTY, 0, 0, store(), FeaturePtr(), matcher(), nullptr);
     }
 
-    static void error(const char* what)
+    [[noreturn]] static View error(const char* what)
     {
         throw QueryException(what);
     }

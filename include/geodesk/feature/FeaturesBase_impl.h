@@ -55,22 +55,6 @@ void FeaturesBase<T>::addTo(std::vector<T>& v) const
 }
 
 template<typename T>
-[[nodiscard]] double FeaturesBase<T>::area() const
-{
-    double total = 0;
-    for(auto f: *this) total += f.area();
-    return total;
-}
-
-template<typename T>
-[[nodiscard]] double FeaturesBase<T>::length() const
-{
-    double total = 0;
-    for(auto f: *this) total += f.length();
-    return total;
-}
-
-template<typename T>
 [[nodiscard]] FeaturesBase<T>::operator std::vector<T>() const
 {
     std::vector<T> v;

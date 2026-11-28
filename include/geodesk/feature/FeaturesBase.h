@@ -136,12 +136,12 @@ public:
     /// @brief Calculates the total length (in meters) of the features
     /// in this collection.
     ///
-    [[nodiscard]] double length() const;
+    using Selection::length;
 
     /// @brief Calculates the total area (in square meters) of the features
     /// in this collection.
     ///
-    [[nodiscard]] double area() const;
+    using Selection::area;
 
     FeatureIterator<T> begin() const;
 

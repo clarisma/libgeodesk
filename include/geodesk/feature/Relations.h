@@ -24,7 +24,7 @@ public:
 	Relations parentsOf(FeatureBase<P> feature) const
 	{
 		if (feature.isAnonymousNode()) return Relations(getEmpty());
-		return Relations(withParentRelationsOf(feature.ptr()));
+		return Relations(withParentRelationsOf(feature.store(), feature.ptr()));
 	}
 
 	template<typename P>
@@ -32,7 +32,7 @@ public:
 	{
 		// Relations can only be members of other relations
 		if(!feature.isRelation()) return Relations(getEmpty());
-		return Relations(withMembersOf(RelationPtr(feature.ptr())));
+		return Relations(withMembersOf(feature.store(), RelationPtr(feature.ptr())));
 	}
 
 };

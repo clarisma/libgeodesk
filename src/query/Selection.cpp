@@ -116,6 +116,7 @@ bool Selection::containsAnonNode(Coordinate xy) const
 
 double Selection::area() const
 {
+    if ((types_ & FeatureTypes::AREAS) == 0) [[unlikely]] return 0;
     double total = 0;
     for (FeatureIterator<Feature> iter(*this);
         iter != nullptr; ++iter)
@@ -127,6 +128,7 @@ double Selection::area() const
 
 double Selection::length() const
 {
+    if ((types_ & ~FeatureTypes::NODES) == 0) [[unlikely]] return 0;
     double total = 0;
     for (FeatureIterator<Feature> iter(*this);
         iter != nullptr; ++iter)

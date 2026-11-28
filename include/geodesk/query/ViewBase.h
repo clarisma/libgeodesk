@@ -104,13 +104,13 @@ public:
         FeatureTypes types = types_ & acceptedTypes;
         if (types == 0) return self().getEmpty();
 
-        if (store != store_) [[unlikely]] self().getEmpty();
+        if (store != store_) [[unlikely]] return self().getEmpty();
         assert(store_);
 
         if (kind_ != WORLD)
         {
             if (kind_ == EMPTY) return self().getEmpty();
-            T::error("Not implemented");
+            return T::error("Not implemented");
         }
 
         const Filter* filter = filter_;
@@ -361,7 +361,7 @@ public:
             return T::create(kind_, flags_ | BOUNDS_ACTIVE | EXPLICIT_BOUNDS,
                 types_, store_, box, matcher_, filter_);
         }
-        T::error("Not yet implemented");
+        return T::error("Not yet implemented");
     }
 
     auto withBounds(Coordinate xy) const
@@ -396,7 +396,7 @@ public:
         {
             // Others will require special handling, rarely used
             // TODO: allow other combinations
-            T::error("Not yet implented");
+            return T::error("Not yet implented");
         }
 
         const Filter* newFilter;
