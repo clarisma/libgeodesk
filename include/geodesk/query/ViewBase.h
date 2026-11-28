@@ -10,7 +10,9 @@
 #include <geodesk/filter/BoundsFilter.h>
 #include <geodesk/filter/ComboFilter.h>
 #include <geodesk/geom/Box.h>
+#include <clarisma/util/Parser.h>
 #include <type_traits>
+
 
 namespace geodesk {
 
@@ -109,7 +111,6 @@ public:
 
         if (kind_ != WORLD)
         {
-            if (kind_ == EMPTY) return self().getEmpty();
             return T::error("Not implemented");
         }
 
@@ -240,10 +241,8 @@ public:
         // but it is uncommon that newTypes is not compatible with
         // the matcher's types -- e.g. nodes("w[highway]")
 
-        // TODO: Turn ParseException into QueryException
-        //try
-        //{
-
+        try
+        {
             const MatcherHolder* newMatcher = store_->getMatcher(query);
             newTypes &= types_ & newMatcher->acceptedTypes();
             if (newTypes == 0)
@@ -262,15 +261,12 @@ public:
             store_->addref();
             return T::create(kind_, flags_ | USES_MATCHER, newTypes, store_,
                 context_, newMatcher, filter_);
-        // }
-        /*
-        catch (const ParseException& ex)
+        }
+        catch (const clarisma::ParseException& ex)
         {
             // Environment::get().raiseQueryException("Bad query: %s", ex.what());
-            Environment::get().raiseQueryException(ex.what());
-            return NULL;
+            return T::error(ex.what());
         }
-        */
     }
 
     /// Returns a new View constricted by the given filter
