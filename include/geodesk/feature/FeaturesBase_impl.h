@@ -93,10 +93,7 @@ bool FeaturesBase<CT>::contains(const MT& feature) const
         {
             if constexpr (std::is_same_v<CT, Feature> || std::is_same_v<CT, Node>)
             {
-                if (feature.isAnonymousNode()) [[unlikely]]
-                {
-                    return containsAnonNode(feature.xy());
-                }
+                return containsAnonNode(feature.xy());
             }
             return false;
         }

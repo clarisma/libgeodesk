@@ -232,6 +232,11 @@ public:
         // store_ is allowed to be nullptr for EMPTY
         if (store_ == nullptr) [[unlikely]] return self().getEmpty();
 
+        // We could constrain current types_ with newTypes first
+        // before obtaining the matcher (which may be expensive),
+        // but it is uncommon that newTypes is not compatible with
+        // the matcher's types -- e.g. nodes("w[highway]")
+
         // TODO: Turn ParseException into QueryException
         //try
         //{

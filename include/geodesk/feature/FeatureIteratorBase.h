@@ -30,6 +30,9 @@ public:
 
 	const Feature& current() const { return current_; }	// TODO
 #ifdef GEODESK_PYTHON
+	/// Returns a borrowed reference to the current member's role,
+	/// or Py_None if not iterating relation members.
+	/// 
 	PyObject* currentRole() const;
 #endif
 
