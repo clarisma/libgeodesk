@@ -17,7 +17,7 @@ namespace geodesk {
 const Filter* filter(PreparedFilterFactory&& factory, Feature feature)
 {
     const Filter* filter;
-    if(feature.isAnonymousNode())
+    if(feature.isAnonymousNode())  [[unlikely]]
     {
         filter = factory.forCoordinate(feature.xy());
     }

@@ -114,4 +114,26 @@ bool Selection::containsAnonNode(Coordinate xy) const
     return WayPtr(relatedFeature()).containsAnonNode(xy);
 }
 
+double Selection::area() const
+{
+    double total = 0;
+    for (FeatureIterator<Feature> iter(*this);
+        iter != nullptr; ++iter)
+    {
+        total += iter.current().area();
+    }
+    return total;
+}
+
+double Selection::length() const
+{
+    double total = 0;
+    for (FeatureIterator<Feature> iter(*this);
+        iter != nullptr; ++iter)
+    {
+        total += iter.current().length();
+    }
+    return total;
+}
+
 } // namespace geodesk

@@ -98,16 +98,19 @@ public:
     }
 
     template<typename Related>
-    auto withRelated(int kind, FeatureTypes acceptedTypes, Related related) const
+    auto withRelated(int kind, FeatureTypes acceptedTypes,
+        const FeatureStore* store, Related related) const
     {
         FeatureTypes types = types_ & acceptedTypes;
         if (types == 0) return self().getEmpty();
+
+        if (store != store_) [[unlikely]] self().getEmpty();
         assert(store_);
 
         if (kind_ != WORLD)
         {
             if (kind_ == EMPTY) return self().getEmpty();
-            throw QueryException("Not implemented");
+            T::error("Not implemented");
         }
 
         const Filter* filter = filter_;
@@ -129,10 +132,10 @@ public:
             related, matcher_, filter);
     }
 
-    auto withNodesOf(WayPtr way) const
+    auto withNodesOf(const FeatureStore* store, WayPtr way) const
     {
         return withRelated(WAY_NODES,
-            FeatureTypes::NODES & FeatureTypes::WAYNODE_FLAGGED, way);
+            FeatureTypes::NODES & FeatureTypes::WAYNODE_FLAGGED, store, way);
     }
 
     // TODO: guard against empty relations
@@ -141,17 +144,17 @@ public:
         return related(MEMBERS, FeatureTypes::RELATION_MEMBERS, store, ptr, query);
     }
 
-    auto withMembersOf(RelationPtr rel) const
+    auto withMembersOf(const FeatureStore* store, RelationPtr rel) const
     {
-        return withRelated(MEMBERS, FeatureTypes::RELATION_MEMBERS, rel);
+        return withRelated(MEMBERS, FeatureTypes::RELATION_MEMBERS, store, rel);
     }
 
-    auto withParentWaysOf(Coordinate anonNode) const
+    auto withParentWaysOf(const FeatureStore* store, Coordinate anonNode) const
     {
-        return withRelated(PARENTS, FeatureTypes::WAYS, anonNode);
+        return withRelated(PARENTS, FeatureTypes::WAYS, store, anonNode);
     }
 
-    auto withParentsOf(FeaturePtr feature) const
+    auto withParentsOf(const FeatureStore* store, FeaturePtr feature) const
     {
         FeatureTypes parentTypes = 0;
         if (feature.isNode())
@@ -166,13 +169,13 @@ public:
         {
             parentTypes |= FeatureTypes::RELATIONS;
         }
-        return withRelated(PARENTS, parentTypes, feature);
+        return withRelated(PARENTS, parentTypes, store, feature);
     }
 
-    auto withParentRelationsOf(FeaturePtr feature) const
+    auto withParentRelationsOf(const FeatureStore* store, FeaturePtr feature) const
     {
         if (!feature.isRelationMember()) return self().getEmpty();
-        return withRelated(PARENTS, FeatureTypes::RELATIONS, feature);
+        return withRelated(PARENTS, FeatureTypes::RELATIONS, store, feature);
     }
 
     static auto parentWaysOf(const FeatureStore* store, Coordinate anonNode, const char* query = nullptr)
@@ -358,7 +361,7 @@ public:
             return T::create(kind_, flags_ | BOUNDS_ACTIVE | EXPLICIT_BOUNDS,
                 types_, store_, box, matcher_, filter_);
         }
-        throw QueryException("Not yet implemented");
+        T::error("Not yet implemented");
     }
 
     auto withBounds(Coordinate xy) const
@@ -393,7 +396,7 @@ public:
         {
             // Others will require special handling, rarely used
             // TODO: allow other combinations
-            throw QueryException("Not yet implented");
+            T::error("Not yet implented");
         }
 
         const Filter* newFilter;

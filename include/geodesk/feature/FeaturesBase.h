@@ -288,15 +288,18 @@ public:
     template<typename P>
     [[nodiscard]] FeaturesBase membersOf(FeatureBase<P> feature) const
     {
-        if(feature.isRelation()) return withMembersOf(RelationPtr(feature.ptr()));
-        if(feature.isWay()) return withNodesOf(WayPtr(feature.ptr()));
+        if(feature.isRelation()) return withMembersOf(
+            feature.store(), RelationPtr(feature.ptr()));
+        if(feature.isWay()) return withNodesOf(
+            feature.store(), WayPtr(feature.ptr()));
         return getEmpty();
     }
 
     template<typename P>
     [[nodiscard]] FeaturesBase nodesOf(FeatureBase<P> feature) const
     {
-        if(feature.isWay()) return withNodesOf(WayPtr(feature.ptr()));
+        if(feature.isWay()) return withNodesOf(
+            feature.store(), WayPtr(feature.ptr()));
         return getEmpty();
     }
 
@@ -305,9 +308,9 @@ public:
     {
         if (feature.isAnonymousNode())
         {
-            return withParentWaysOf(feature.xy());
+            return withParentWaysOf(feature.store(), feature.xy());
         }
-        return withParentsOf(feature.ptr());
+        return withParentsOf(feature.store(), feature.ptr());
     }
 
     /// @brief Only relation members with the given role.

@@ -27,6 +27,11 @@ public:
         return View(EMPTY, 0, 0, store(), FeaturePtr(), matcher(), nullptr);
     }
 
+    static void error(const char* what)
+    {
+        throw QueryException(what);
+    }
+
 private:
     using ViewBase::ViewBase;
 };

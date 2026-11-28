@@ -108,6 +108,8 @@ public:
 
     [[nodiscard]] GEODESK_API bool isEmpty() const;
     [[nodiscard]] GEODESK_API uint64_t count() const;
+    [[nodiscard]] GEODESK_API double area() const;
+    [[nodiscard]] GEODESK_API double length() const;
 
 protected:
     GEODESK_API bool containsFeature(FeaturePtr feature) const;
