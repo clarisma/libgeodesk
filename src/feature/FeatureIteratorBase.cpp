@@ -301,7 +301,7 @@ void FeatureIteratorBase::fetchNext()
 #ifdef GEODESK_PYTHON
 PyObject* FeatureIteratorBase::currentRole() const
 {
-    return type_ == RELATION_MEMBERS ? storage_.members.borrowCurrentRole() : nullptr;
+    return type_ == RELATION_MEMBERS ? storage_.members.borrowCurrentRole() : Py_None;
 }
 #endif
 

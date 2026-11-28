@@ -78,18 +78,30 @@ template<typename T>
     return v;
 }
 
-template<typename T>
-bool FeaturesBase<T>::contains(const Feature& feature) const
+template<typename CT>
+template<typename MT>
+    requires (std::same_as<MT,Feature> ||
+              std::same_as<MT,Node> ||
+              std::same_as<MT,Way> ||
+              std::same_as<MT,Relation>)
+bool FeaturesBase<CT>::contains(const MT& feature) const
 {
     if (feature.store() != store()) [[unlikely]] return false;
-    if constexpr (std::is_same_v<T, Feature> || std::is_same_v<T, Node>)
+    if constexpr (std::is_same_v<MT, Feature> || std::is_same_v<MT, Node>)
     {
         if (feature.isAnonymousNode()) [[unlikely]]
         {
-            return containsAnonNode(feature.xy());
+            if constexpr (std::is_same_v<CT, Feature> || std::is_same_v<CT, Node>)
+            {
+                if (feature.isAnonymousNode()) [[unlikely]]
+                {
+                    return containsAnonNode(feature.xy());
+                }
+            }
+            return false;
         }
     }
-    return contains(feature.ptr());
+    return containsFeature(feature.ptr());
 }
 
 } // namespace geodesk

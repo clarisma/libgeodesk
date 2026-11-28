@@ -4,11 +4,13 @@
 #pragma once
 
 #include <geodesk/query/Selection.h>
+#include <geodesk/feature/QueryException.h>
+#include <geodesk/feature/FeatureIterator.h>
+#include <geodesk/feature/FeatureStore.h>
 #include <geodesk/filter/BoundsFilter.h>
 #include <geodesk/filter/ComboFilter.h>
-#include <geodesk/feature/QueryException.h>
-#include <geodesk/feature/FeatureStore.h>
 #include <geodesk/geom/Box.h>
+#include <type_traits>
 
 namespace geodesk {
 
@@ -16,6 +18,11 @@ class Filter;
 class MatcherHolder;
 
 /// \cond lowlevel
+
+// store_ is allowed to be nullptr for an EMPTY Selection
+// TODO: Decide what USES_* flags are set for EMPTY
+//  If we don't set USES_BOUNDS, withBounds() becomes simpler
+//  because it avoids the check for a null store
 
 template <typename T>
 class ViewBase : public Selection
@@ -93,14 +100,15 @@ public:
     template<typename Related>
     auto withRelated(int kind, FeatureTypes acceptedTypes, Related related) const
     {
+        FeatureTypes types = types_ & acceptedTypes;
+        if (types == 0) return self().getEmpty();
+        assert(store_);
+
         if (kind_ != WORLD)
         {
             if (kind_ == EMPTY) return self().getEmpty();
             throw QueryException("Not implemented");
         }
-
-        FeatureTypes types = types_ & acceptedTypes;
-        if (types == 0) return self().getEmpty();
 
         const Filter* filter = filter_;
         if (flags_ & EXPLICIT_BOUNDS)
@@ -212,6 +220,7 @@ public:
     {
         types &= types_;
         if (types == 0) return self().getEmpty();
+        assert(store_);
         store_->addref();
         matcher_->addref();
         if (filter_) filter_->addref();
@@ -220,9 +229,13 @@ public:
 
     auto withQuery(const char* query, FeatureTypes newTypes = FeatureTypes::ALL) const
     {
+        // store_ is allowed to be nullptr for EMPTY
+        if (store_ == nullptr) [[unlikely]] return self().getEmpty();
+
         // TODO: Turn ParseException into QueryException
         //try
         //{
+
             const MatcherHolder* newMatcher = store_->getMatcher(query);
             newTypes &= types_ & newMatcher->acceptedTypes();
             if (newTypes == 0)
@@ -264,6 +277,7 @@ public:
             newFilter->release();
             return self().getEmpty();
         }
+        assert(store_);
         const Filter* f;
         if (!ComboFilter::tryCombine(&f, filter_, newFilter))
         {
@@ -319,6 +333,13 @@ public:
         {
             return self().getEmpty();
         }
+        if (store_ == nullptr) [[unlikely]]
+        {
+            // TODO: We could avoid this check if we ensure
+            //  that EMPTY does not set BOUNDS_ACTIVE
+
+            return self().getEmpty();
+        }
         if (flags_ & USES_BOUNDS)  [[likely]]
         {
             if (flags_ & BOUNDS_ACTIVE)
@@ -361,6 +382,7 @@ public:
 
         FeatureTypes newTypes = types_ & other.types_;
         if (newTypes == 0) return self().getEmpty();
+        assert(store_);
 
         if (kind_ != WORLD || other.kind_ != WORLD)
         {
@@ -407,6 +429,27 @@ public:
         store_->addref();
         return T::create(kind_, flags_ | other.flags_, newTypes, store_,
             b, newMatcher, newFilter);
+    }
+
+    /// Calls f(const Feature&) for each feature in this view, on the
+    /// calling thread. If f returns bool, returning false stops iteration.
+    /// @returns false if iteration was stopped early, true otherwise
+    template<typename Func>
+    bool forEach(Func&& func) const
+    {
+        using R = std::invoke_result_t<Func&, const Feature&>;
+        for (FeatureIterator<Feature> iter(*this); iter != nullptr; ++iter)
+        {
+            if constexpr (std::is_same_v<R, bool>)
+            {
+                if (!func(iter.current())) return false;
+            }
+            else
+            {
+                func(iter.current());
+            }
+        }
+        return true;
     }
 
     const T& self() const noexcept

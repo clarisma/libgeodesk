@@ -24,7 +24,9 @@ bool RelationPtr::contains(const FeatureStore* store, FeaturePtr member) const
     {
         RelationPtr r = iter.next();
         if (r.isNull()) return false;
-        if (r.ptr() == ptr()) return true;
+        if (r.idBits() == idBits()) return true;
+            // Can't compare pointers, because we may be looking
+            // at different twins
     }
 }
 

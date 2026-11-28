@@ -59,7 +59,7 @@ bool Selection::isEmpty() const
     // TODO: Can likely accelerate for parent views also if they aren't filtered
 }
 
-bool Selection::contains(FeaturePtr feature) const
+bool Selection::containsFeature(FeaturePtr feature) const
 {
     if (!types_.acceptFlags(feature.flags())) return false;
     if (kind_ == WORLD)
