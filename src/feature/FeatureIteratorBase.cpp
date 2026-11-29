@@ -20,8 +20,8 @@ enum IterType
 
 
 FeatureIteratorBase::FeatureIteratorBase(const Selection& view) :
-    current_(view.store()),
-    acceptedTypes_(view.types())
+    acceptedTypes_(view.types()),
+    current_(view.store())
 {
     switch (view.kind())
     {

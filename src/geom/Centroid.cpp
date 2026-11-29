@@ -10,17 +10,25 @@ namespace geodesk {
 
 Coordinate Centroid::ofWay(WayPtr way)
 {
-	WayCoordinateIterator iter(way);
 	if (way.isArea())
 	{
+		WayCoordinateIterator iter(way);
 		Centroid::Areal centroid;
 		centroid.addRing(iter, true);
+		if (centroid.isEmpty()) [[unlikely]]
+		{
+			return way.bounds().center();
+		}
 		return centroid.centroid();
 	}
 	else
 	{
 		Centroid::Lineal centroid;
 		centroid.addLineSegments(way);
+		if (centroid.isEmpty()) [[unlikely]]
+		{
+			return way.bounds().center();
+		}
 		return centroid.centroid();
 	}
 }
