@@ -69,19 +69,28 @@ public:
             //  resides within it (cause of #20)
     }
 
-    static auto related(int view, FeatureTypes types, const FeatureStore* store, FeaturePtr ptr, const char* query)
+    static auto related(int view, FeatureTypes types, const FeatureStore* store,
+        Context ctx, const char* query)
     {
         const MatcherHolder* matcher;
         int flags;
         if(query)
         {
-            matcher = store->getMatcher(query);
-            flags = USES_MATCHER;
-            types &= matcher->acceptedTypes();
-            if (types == 0) [[unlikely]]
+            try
             {
-                view = EMPTY;
-                // TODO: Do we need to release the matcher?
+                matcher = store->getMatcher(query);
+                flags = USES_MATCHER;
+                types &= matcher->acceptedTypes();
+                if (types == 0) [[unlikely]]
+                {
+                    view = EMPTY;
+                    // TODO: Should we release the matcher
+                    //  and use the default matcher instead?
+                }
+            }
+            catch (const clarisma::ParseException& ex)
+            {
+                return T::error(ex.what());
             }
         }
         else
@@ -90,7 +99,7 @@ public:
             flags = 0;
         }
         store->addref();
-        return T::create(view, flags, types, store, ptr, matcher, nullptr);
+        return T::create(view, flags, types, store, ctx, matcher, nullptr);
     }
 
     static auto nodesOf(const FeatureStore* store, FeaturePtr ptr, const char* query = nullptr)
@@ -99,9 +108,8 @@ public:
             store, ptr, query);
     }
 
-    template<typename Related>
     auto withRelated(int kind, FeatureTypes acceptedTypes,
-        const FeatureStore* store, Related related) const
+        const FeatureStore* store, Context related) const
     {
         FeatureTypes types = types_ & acceptedTypes;
         if (types == 0) return self().getEmpty();
@@ -181,24 +189,7 @@ public:
 
     static auto parentWaysOf(const FeatureStore* store, Coordinate anonNode, const char* query = nullptr)
     {
-        const MatcherHolder* matcher;
-        int flags;
-        if(query)
-        {
-            matcher = store->getMatcher(query);
-            flags = USES_MATCHER;
-        }
-        else
-        {
-            matcher = store->getAllMatcher();
-            flags = 0;
-        }
-        store->addref();
-        // important! cannot be waynode flagged, because that would
-        // only return ways that have at least one feature node
-        // For parents of anonymous nodes, we must query *all* ways
-        return T::create(PARENTS, flags, FeatureTypes::WAYS,
-            store, anonNode, matcher, nullptr);
+        return related(PARENTS, FeatureTypes::WAYS, store, anonNode, query);
     }
 
     static auto parentsOf(const FeatureStore* store, FeaturePtr feature, FeatureTypes types, const char* query = nullptr)
@@ -209,16 +200,6 @@ public:
             // ways (only with feature nodes) and relations
         return related(PARENTS, types, store, feature, query);
     }
-
-    /*
-    static auto parentsOf(FeatureStore* store, FeaturePtr feature, const char* query = nullptr)
-    {
-        FeatureTypes types = feature.isRelationMember() ? FeatureTypes::RELATIONS : 0;
-        types |= feature.isType(FeatureTypes::NODES & FeatureTypes::WAYNODE_FLAGGED) ?
-            FeatureTypes::WAYS : 0;
-        if (types == 0) return self().getEmpty();
-    }
-    */
 
     auto withTypes(FeatureTypes types) const
     {
@@ -264,7 +245,6 @@ public:
         }
         catch (const clarisma::ParseException& ex)
         {
-            // Environment::get().raiseQueryException("Bad query: %s", ex.what());
             return T::error(ex.what());
         }
     }
@@ -337,15 +317,9 @@ public:
         {
             return self().getEmpty();
         }
-        if (store_ == nullptr) [[unlikely]]
-        {
-            // TODO: We could avoid this check if we ensure
-            //  that EMPTY does not set BOUNDS_ACTIVE
-
-            return self().getEmpty();
-        }
         if (flags_ & USES_BOUNDS)  [[likely]]
         {
+            assert(store_);
             if (flags_ & BOUNDS_ACTIVE)
             {
                 box = Box::simpleIntersection(box, bounds());
@@ -357,6 +331,10 @@ public:
             return T::create(kind_, flags_ | BOUNDS_ACTIVE | EXPLICIT_BOUNDS,
                 types_, store_, box, matcher_, filter_);
         }
+        if (kind_ == EMPTY) return self().getEmpty();
+
+        // TODO: create BoundsFilter for related views
+
         return T::error("Not yet implemented");
     }
 

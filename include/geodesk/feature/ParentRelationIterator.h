@@ -14,17 +14,30 @@ class ParentRelationIterator : public RelatedIterator<ParentRelationIterator,Rel
 {
 public:
     ParentRelationIterator(const FeatureStore* store, DataPtr pRelTable,
-        const MatcherHolder* matcher, const Filter* filter) :
+        FeatureTypes types, const MatcherHolder* matcher, const Filter* filter) :
         RelatedIterator(store, pRelTable, Tex::RELATIONS_START_TEX,
-            matcher, filter)
+            matcher, filter),
+        types_(types)
     {
     }
 
     ParentRelationIterator(const FeatureStore* store, DataPtr pRelTable) :
         RelatedIterator(store, pRelTable, Tex::RELATIONS_START_TEX,
-            store->borrowAllMatcher(), nullptr)
+            store->borrowAllMatcher(), nullptr),
+        types_(FeatureTypes::ALL)
     {
     }
+
+    bool accept(FeaturePtr feature) const	// CRTP override
+    {
+        if (!types_.acceptFlags(feature.flags())) return false;
+        if (!matcher_->mainMatcher().accept(feature)) return false;
+        return filter_ == nullptr || filter_->accept(
+            store_, feature, FastFilterHint());
+    }
+
+private:
+    FeatureTypes types_;
 };
 
 // \endcond

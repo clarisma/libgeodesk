@@ -47,7 +47,6 @@ bool Selection::isEmpty() const
     case EMPTY:
         return true;
     case WAY_NODES:
-    case MEMBERS:
         if (!usesMatcherOrFilter()) return false;
         break;
     default:

@@ -28,6 +28,11 @@ public:
     explicit FeatureIteratorBase(const Selection& view);
     ~FeatureIteratorBase();
 
+	FeatureIteratorBase(const FeatureIteratorBase&) = delete;
+	FeatureIteratorBase& operator=(const FeatureIteratorBase&) = delete;
+	FeatureIteratorBase(FeatureIteratorBase&&) = delete;
+	FeatureIteratorBase& operator=(FeatureIteratorBase&&) = delete;
+
 	const Feature& current() const { return current_; }	// TODO
 #ifdef GEODESK_PYTHON
 	/// Returns a borrowed reference to the current member's role,
@@ -45,7 +50,7 @@ private:
 	void initParentWaysIterator(const Selection& view);
 	void destroyParentWaysIterator();
 	void initParentRelationsIterator(const FeatureStore* store, FeaturePtr member,
-		const MatcherHolder* matcher, const Filter* filter);
+		FeatureTypes types, const MatcherHolder* matcher, const Filter* filter);
 	void initParentRelationsIterator(const Selection& view);
 	void switchToParentRelationsIterator();
 	bool fetchNextParentWay();

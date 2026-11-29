@@ -66,6 +66,7 @@ public:
 
     bool accept(const FeatureStore* store, FeaturePtr feature, FastFilterHint fast) const override;
     int acceptTile(Tile tile) const override;
+    bool hasRoleFilter() const { return roleFilterCount_; }
     const RoleFilter* roleFilter() const;
     const Filter* withoutRoleFilter() const;
 

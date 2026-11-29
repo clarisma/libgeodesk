@@ -84,7 +84,7 @@ const ComboFilter* ComboFilter::create(const Filter* a, const Filter* b)
         }
     }
 
-    size_t bytes = sizeof(ComboFilter) + totalCount * sizeof(const ComboFilter*);
+    size_t bytes = sizeof(ComboFilter) + totalCount * sizeof(const Filter*);
     void* memory = ::operator new(bytes);
     auto storage = ::new (memory) std::byte[bytes];
     auto dest = ::new (storage + sizeof(ComboFilter))

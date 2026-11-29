@@ -110,18 +110,18 @@ void FeatureIteratorBase::initParentWaysIterator(const Selection& view)
 }
 
 void FeatureIteratorBase::initParentRelationsIterator(const FeatureStore* store, FeaturePtr member,
-    const MatcherHolder* matcher, const Filter* filter)
+    FeatureTypes types, const MatcherHolder* matcher, const Filter* filter)
 {
     type_ = PARENTS_RELATIONS;
     new(&storage_.parents.parentRelations) ParentRelationIterator(
-        store, member.relationTableFast(), matcher, filter);
+        store, member.relationTableFast(), types, matcher, filter);
 }
 
 
 void FeatureIteratorBase::initParentRelationsIterator(const Selection& view)
 {
     initParentRelationsIterator(view.store(), view.relatedFeature(),
-        view.matcher(), view.filter());
+        view.types(), view.matcher(), view.filter());
 }
 
 void FeatureIteratorBase::destroyParentWaysIterator()
@@ -192,10 +192,11 @@ void FeatureIteratorBase::switchToParentRelationsIterator()
     assert(type_ == PARENTS_ALL);
     const FeatureStore* store = storage_.parents.parentWayQuery.store();
     NodePtr node = storage_.parents.featureNodeFilter.node();
+    FeatureTypes types = storage_.parents.parentWayQuery.types();
     const MatcherHolder* matcher = storage_.parents.parentWayQuery.matcher();
     const Filter* filter = storage_.parents.featureNodeFilter.secondaryFilter();
     destroyParentWaysIterator();
-    initParentRelationsIterator(store, node, matcher, filter);
+    initParentRelationsIterator(store, node, types, matcher, filter);
 }
 
 void FeatureIteratorBase::fetchNext()
