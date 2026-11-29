@@ -17,7 +17,7 @@ FeatureIterator<T> FeaturesBase<T>::query() const
 }
 
 template<typename T>
-FeatureIterator<T> FeaturesBase<T>::begin() const
+FeatureIterator<T> FeaturesBase<T>::begin() const &
 {
     return FeatureIterator<T>(*this);
 }

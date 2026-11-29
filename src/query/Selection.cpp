@@ -75,6 +75,8 @@ bool Selection::containsFeature(FeaturePtr feature) const
     if (!matcher_->mainMatcher().accept(feature)) return false;
     if (filter_)
     {
+        // TODO: This doesn't work for RoleFilter (which always returns false)
+        //  For members, we need to iterate
         if (!filter_->accept(store(), feature, FastFilterHint())) return false;
     }
     switch (kind_)

@@ -110,7 +110,7 @@ public:
 	MCIndex& operator=(MCIndex&& other) noexcept
 	{
 		index_ = std::move(other.index_);
-		if (this != &other && data_) delete data_; // Release currently owned memory (if any)
+		if (this != &other && data_) delete[] data_; // Release currently owned memory (if any)
 		data_ = other.data_;
 		other.data_ = nullptr;
 		return *this;

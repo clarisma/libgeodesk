@@ -143,7 +143,8 @@ public:
     ///
     using Selection::area;
 
-    FeatureIterator<T> begin() const;
+    FeatureIterator<T> begin() const &;
+    FeatureIterator<T> begin() const && = delete;
 
     std::nullptr_t end() const
     {
