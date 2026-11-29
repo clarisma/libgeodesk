@@ -13,9 +13,13 @@ template<typename T>
 class FeatureIterator : protected FeatureIteratorBase
 {
 public:
-    explicit FeatureIterator(const View& view) :
+    explicit FeatureIterator(const Selection& view) :
         FeatureIteratorBase(view) {}
 
+    using FeatureIteratorBase::current;
+#ifdef GEODESK_PYTHON
+    using FeatureIteratorBase::currentRole;
+#endif
     // Dereference operator
     T operator*() const noexcept
     {

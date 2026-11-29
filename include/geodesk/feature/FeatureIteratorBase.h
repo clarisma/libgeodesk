@@ -13,6 +13,11 @@
 
 #include "ParentRelationIterator.h"
 
+#ifdef GEODESK_PYTHON
+#include <Python.h>
+#endif
+
+
 namespace geodesk {
 
 /// \cond
@@ -20,25 +25,39 @@ namespace geodesk {
 class GEODESK_API FeatureIteratorBase
 {
 public:
-    explicit FeatureIteratorBase(const View& view);
+    explicit FeatureIteratorBase(const Selection& view);
     ~FeatureIteratorBase();
+
+	FeatureIteratorBase(const FeatureIteratorBase&) = delete;
+	FeatureIteratorBase& operator=(const FeatureIteratorBase&) = delete;
+	FeatureIteratorBase(FeatureIteratorBase&&) = delete;
+	FeatureIteratorBase& operator=(FeatureIteratorBase&&) = delete;
+
+	const Feature& current() const { return current_; }	// TODO
+#ifdef GEODESK_PYTHON
+	/// Returns a borrowed reference to the current member's role,
+	/// or Py_None if not iterating relation members.
+	///
+	PyObject* currentRole() const;
+#endif
 
 protected:
 	const Feature& currentFeature() const { return current_; }
 	void fetchNext();
 
 private:
-	void initNodeIterator(const View& view);
-	void initParentWaysIterator(const View& view);
+	void initNodeIterator(const Selection& view);
+	void initParentWaysIterator(const Selection& view);
 	void destroyParentWaysIterator();
-	void initParentRelationsIterator(FeatureStore* store, FeaturePtr member,
-		const MatcherHolder* matcher, const Filter* filter);
-	void initParentRelationsIterator(const View& view);
+	void initParentRelationsIterator(const FeatureStore* store, FeaturePtr member,
+		FeatureTypes types, const MatcherHolder* matcher, const Filter* filter);
+	void initParentRelationsIterator(const Selection& view);
 	void switchToParentRelationsIterator();
 	bool fetchNextParentWay();
 	void fetchNextParentRelation();
 
-	uint_fast8_t type_;
+	int type_;
+	FeatureTypes acceptedTypes_;	// only used for parents
     Feature current_;
 	union Storage
 	{

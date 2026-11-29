@@ -10,23 +10,31 @@ namespace geodesk {
 
 Coordinate Centroid::ofWay(WayPtr way)
 {
-	WayCoordinateIterator iter(way);
 	if (way.isArea())
 	{
+		WayCoordinateIterator iter(way);
 		Centroid::Areal centroid;
 		centroid.addRing(iter, true);
+		if (centroid.isEmpty()) [[unlikely]]
+		{
+			return way.bounds().center();
+		}
 		return centroid.centroid();
 	}
 	else
 	{
 		Centroid::Lineal centroid;
 		centroid.addLineSegments(way);
+		if (centroid.isEmpty()) [[unlikely]]
+		{
+			return way.bounds().center();
+		}
 		return centroid.centroid();
 	}
 }
 
 
-void Centroid::Areal::addAreaRelation(FeatureStore* store, RelationPtr relation)
+void Centroid::Areal::addAreaRelation(const FeatureStore* store, RelationPtr relation)
 {
 	Polygonizer polygonizer;
 	polygonizer.createRings(store, relation);
@@ -47,7 +55,7 @@ void Centroid::Areal::addAreaRelation(FeatureStore* store, RelationPtr relation)
 }
 
 
-Coordinate Centroid::ofRelation(FeatureStore* store, RelationPtr relation)
+Coordinate Centroid::ofRelation(const FeatureStore* store, RelationPtr relation)
 {
 	if (relation.isArea())
 	{
@@ -86,7 +94,7 @@ void Centroid::addWay(WayPtr way)
 }
 
 
-void Centroid::addRelation(FeatureStore* store, RelationPtr rel, RecursionGuard& guard)
+void Centroid::addRelation(const FeatureStore* store, RelationPtr rel, RecursionGuard& guard)
 {
 	FastMemberIterator iter(store, rel);
 	for (;;)
@@ -149,7 +157,7 @@ void Centroid::Puntal::addPoint(Coordinate point)
 }
 
 
-Coordinate Centroid::ofFeature(FeatureStore* store, FeaturePtr feature)
+Coordinate Centroid::ofFeature(const FeatureStore* store, FeaturePtr feature)
 {
 	if (feature.isWay())
 	{

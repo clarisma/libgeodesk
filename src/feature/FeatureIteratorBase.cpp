@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #include <geodesk/feature/FeatureIteratorBase.h>
-#include <geodesk/feature/View.h>
+#include <geodesk/query/View.h>
 
 namespace geodesk {
 
@@ -19,10 +19,11 @@ enum IterType
 };
 
 
-FeatureIteratorBase::FeatureIteratorBase(const View& view) :
+FeatureIteratorBase::FeatureIteratorBase(const Selection& view) :
+    acceptedTypes_(view.types()),
     current_(view.store())
 {
-    switch (view.view())
+    switch (view.kind())
     {
     case View::EMPTY:
         type_ = EMPTY;
@@ -58,7 +59,7 @@ FeatureIteratorBase::FeatureIteratorBase(const View& view) :
     fetchNext();
 }
 
-void FeatureIteratorBase::initNodeIterator(const View& view)
+void FeatureIteratorBase::initNodeIterator(const Selection& view)
 {
     WayPtr way(view.relatedFeature());
     if(way.hasFeatureNodes())
@@ -84,7 +85,7 @@ void FeatureIteratorBase::initNodeIterator(const View& view)
     }
 }
 
-void FeatureIteratorBase::initParentWaysIterator(const View& view)
+void FeatureIteratorBase::initParentWaysIterator(const Selection& view)
 {
     type_ = PARENTS_WAYS;
     NodePtr node(view.relatedFeature());
@@ -109,19 +110,19 @@ void FeatureIteratorBase::initParentWaysIterator(const View& view)
         //  querying parent ways of feature nodes?
 }
 
-void FeatureIteratorBase::initParentRelationsIterator(FeatureStore* store, FeaturePtr member,
-    const MatcherHolder* matcher, const Filter* filter)
+void FeatureIteratorBase::initParentRelationsIterator(const FeatureStore* store, FeaturePtr member,
+    FeatureTypes types, const MatcherHolder* matcher, const Filter* filter)
 {
     type_ = PARENTS_RELATIONS;
     new(&storage_.parents.parentRelations) ParentRelationIterator(
-        store, member.relationTableFast(), matcher, filter);
+        store, member.relationTableFast(), types, matcher, filter);
 }
 
 
-void FeatureIteratorBase::initParentRelationsIterator(const View& view)
+void FeatureIteratorBase::initParentRelationsIterator(const Selection& view)
 {
     initParentRelationsIterator(view.store(), view.relatedFeature(),
-        view.matcher(), view.filter());
+        view.types(), view.matcher(), view.filter());
 }
 
 void FeatureIteratorBase::destroyParentWaysIterator()
@@ -190,12 +191,12 @@ void FeatureIteratorBase::fetchNextParentRelation()
 void FeatureIteratorBase::switchToParentRelationsIterator()
 {
     assert(type_ == PARENTS_ALL);
-    FeatureStore* store = storage_.parents.parentWayQuery.store();
+    const FeatureStore* store = storage_.parents.parentWayQuery.store();
     NodePtr node = storage_.parents.featureNodeFilter.node();
     const MatcherHolder* matcher = storage_.parents.parentWayQuery.matcher();
     const Filter* filter = storage_.parents.featureNodeFilter.secondaryFilter();
     destroyParentWaysIterator();
-    initParentRelationsIterator(store, node, matcher, filter);
+    initParentRelationsIterator(store, node, acceptedTypes_, matcher, filter);
 }
 
 void FeatureIteratorBase::fetchNext()
@@ -297,5 +298,13 @@ void FeatureIteratorBase::fetchNext()
     }
     }
 }
+
+#ifdef GEODESK_PYTHON
+PyObject* FeatureIteratorBase::currentRole() const
+{
+    return type_ == RELATION_MEMBERS ? storage_.members.borrowCurrentRole() : Py_None;
+}
+#endif
+
 
 } // namespace geodesk
