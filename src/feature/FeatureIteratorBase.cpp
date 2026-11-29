@@ -20,7 +20,8 @@ enum IterType
 
 
 FeatureIteratorBase::FeatureIteratorBase(const Selection& view) :
-    current_(view.store())
+    current_(view.store()),
+    acceptedTypes_(view.types())
 {
     switch (view.kind())
     {
@@ -192,11 +193,10 @@ void FeatureIteratorBase::switchToParentRelationsIterator()
     assert(type_ == PARENTS_ALL);
     const FeatureStore* store = storage_.parents.parentWayQuery.store();
     NodePtr node = storage_.parents.featureNodeFilter.node();
-    FeatureTypes types = storage_.parents.parentWayQuery.types();
     const MatcherHolder* matcher = storage_.parents.parentWayQuery.matcher();
     const Filter* filter = storage_.parents.featureNodeFilter.secondaryFilter();
     destroyParentWaysIterator();
-    initParentRelationsIterator(store, node, types, matcher, filter);
+    initParentRelationsIterator(store, node, acceptedTypes_, matcher, filter);
 }
 
 void FeatureIteratorBase::fetchNext()

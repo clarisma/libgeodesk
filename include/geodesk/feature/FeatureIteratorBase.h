@@ -56,7 +56,8 @@ private:
 	bool fetchNextParentWay();
 	void fetchNextParentRelation();
 
-	uint_fast8_t type_;
+	int type_;
+	FeatureTypes acceptedTypes_;	// only used for parents
     Feature current_;
 	union Storage
 	{
