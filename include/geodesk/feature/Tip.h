@@ -52,7 +52,7 @@ public:
 
     static const uint32_t MAX_TIP_VALUE = 0xffffff;
 
-    bool isNull() const
+    constexpr bool isNull() const
     {
         return tip_ == 0;
     }
@@ -68,7 +68,7 @@ public:
         return *this;
     }
 
-    bool operator==(const Tip& other) const
+    constexpr bool operator==(const Tip& other) const
     {
         return tip_ == other.tip_;
     }
