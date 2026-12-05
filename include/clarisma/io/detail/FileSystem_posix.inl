@@ -9,6 +9,7 @@
 #include <unistd.h>
 #ifdef __linux__
 #include <linux/fs.h>
+#undef BLOCK_SIZE   // linux/fs.h macro clashes with FreeStore::BLOCK_SIZE
 #endif
 #include <clarisma/io/IOException.h>
 
