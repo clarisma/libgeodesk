@@ -13,7 +13,7 @@ namespace geodesk {
 class ParentWaysQuery
 {
 public:
-    ParentWaysQuery(FeatureStore* store, Coordinate xy, NodePtr node) :
+    ParentWaysQuery(const FeatureStore* store, Coordinate xy, NodePtr node) :
         bbox_(xy),
         featureNodeFilter_(node, nullptr),
         anonNodeFilter_(xy, nullptr),
